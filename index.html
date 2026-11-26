@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Грамотно — 5 заданий в день по русскому языку</title>
+  <meta name="description" content="Локальный офлайн-тренажёр русского языка: пять заданий в день, разбор ошибок и статистика прогресса.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">Я</span>
+        <div class="brand-text">
+          <strong>Грамотно</strong>
+          <span>5 заданий в день · без интернета</span>
+        </div>
+      </div>
+      <nav class="tabs" aria-label="Разделы">
+        <button type="button" class="tab is-active" data-tab="train" aria-current="page">Тренировка</button>
+        <button type="button" class="tab" data-tab="quiz">Викторина <span class="badge" id="quizLevelBadge">1</span></button>
+        <button type="button" class="tab" data-tab="stats">Статистика</button>
+        <button type="button" class="tab" data-tab="errors">Ошибки <span class="badge" id="errorBadge">0</span></button>
+        <button type="button" class="tab" data-tab="rules">Правила</button>
+      </nav>
+      <button type="button" class="settings-button" id="openSettings" title="Данные и настройки" aria-label="Данные и настройки">⚙</button>
+    </header>
+
+    <div class="game-bar" id="gameBar" aria-label="Игровой прогресс">
+      <div class="game-level" id="gameLevel">1</div>
+      <div class="game-xp">
+        <div class="game-xp-top"><strong id="gameTitle">Новичок</strong><span id="gameXpText">0 / 100 XP</span></div>
+        <div class="game-xp-track"><div class="game-xp-fill" id="gameXpFill"></div></div>
+      </div>
+      <div class="game-chip" id="gameStreak">🔥 0 дней</div>
+      <div class="game-chip" id="gameDaily">0 / 5 сегодня</div>
+      <div class="game-chip" id="gameQuizLevel">Викторина: ур. 1</div>
+    </div>
+
+    <main>
+      <section class="panel is-active" id="panel-train" aria-label="Тренировка">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow" id="todayLabel">Сегодня</p>
+            <h1 id="trainTitle">Пять заданий на сегодня</h1>
+            <p class="lead" id="trainLead">Отвечайте спокойно: после каждого задания будет короткое объяснение.</p>
+          </div>
+          <div class="day-summary">
+            <div class="day-number"><strong id="dayCounter">0 / 5</strong><span>выполнено</span></div>
+            <div class="day-number"><strong id="dayAccuracy">—</strong><span>точность</span></div>
+          </div>
+        </div>
+        <div class="progress" aria-label="Прогресс дня"><div class="progress-fill" id="dayProgress"></div></div>
+
+        <div class="train-layout">
+          <div id="questionHost" class="question-host" aria-live="polite"></div>
+          <aside class="side-column">
+            <div class="card side-card">
+              <h2>Что подтянуть</h2>
+              <div id="focusList" class="focus-list"></div>
+            </div>
+            <div class="card side-card soft">
+              <h2>Как устроено</h2>
+              <ol class="how-list">
+                <li>Каждый день — ровно пять заданий из разных тем.</li>
+                <li>Слабые темы и ошибки встречаются чаще.</li>
+                <li>Прогресс хранится только в этом браузере.</li>
+              </ol>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-quiz" aria-label="Викторина" hidden>
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">Игра</p>
+            <h1>Викторина</h1>
+            <p class="lead">Десять быстрых заданий, очки за серию верных ответов и ваш личный рекорд. Ошибка — не штраф, а подсказка.</p>
+          </div>
+        </div>
+        <div id="quizContent" aria-live="polite"></div>
+      </section>
+
+      <section class="panel" id="panel-stats" aria-label="Статистика" hidden>
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">Прогресс</p>
+            <h1>Статистика</h1>
+            <p class="lead">Смотрите не только процент, но и темы, где чаще всего спотыкаетесь.</p>
+          </div>
+        </div>
+        <div class="card xp-hero" id="xpHero"></div>
+        <div class="kpi-grid">
+          <div class="card kpi"><span>Дней с планом</span><strong id="kpiDays">0</strong><small>завершено Daily 5</small></div>
+          <div class="card kpi"><span>Серия</span><strong id="kpiStreak">0</strong><small>дней подряд</small></div>
+          <div class="card kpi"><span>Точность</span><strong id="kpiAccuracy">—</strong><small>всех ответов</small></div>
+          <div class="card kpi"><span>Ответов</span><strong id="kpiAnswers">0</strong><small>включая повторы</small></div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-head"><h2>Последние 14 дней</h2><span class="muted">точность ответов</span></div>
+          <div class="chart" id="chart" role="img" aria-label="Точность ответов за последние 14 дней"></div>
+        </div>
+
+        <div class="two-columns">
+          <div class="card">
+            <div class="card-head"><h2>По темам</h2><span class="muted">точность</span></div>
+            <div id="topicBars" class="topic-bars"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Что подтянуть</h2><span class="muted">по ошибкам</span></div>
+            <div id="weakList" class="weak-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>История дней</h2><span class="muted">последние 10</span></div>
+          <div class="table-wrap">
+            <table class="history-table">
+              <thead><tr><th>Дата</th><th>План</th><th>Верно</th><th>Точность</th><th>Доп.</th></tr></thead>
+              <tbody id="historyBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-errors" aria-label="Ошибки" hidden>
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">Разбор</p>
+            <h1>Мои ошибки</h1>
+            <p class="lead">Здесь собраны все неверные ответы с объяснениями. Их стоит повторить в первую очередь.</p>
+          </div>
+          <div class="error-actions">
+            <label class="select-label" for="errorFilter">Тема
+              <select id="errorFilter">
+                <option value="all">Все темы</option>
+                <option value="Орфография">Орфография</option>
+                <option value="Пунктуация">Пунктуация</option>
+                <option value="Грамматика">Грамматика</option>
+                <option value="Стилистика">Стилистика</option>
+              </select>
+            </label>
+            <button type="button" class="button primary" id="practiceErrors">Повторить ошибки</button>
+          </div>
+        </div>
+        <div class="card game-note" id="errorGameNote"></div>
+        <div id="errorList" class="error-list"></div>
+      </section>
+
+      <section class="panel" id="panel-rules" aria-label="Правила" hidden>
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">Справочник</p>
+            <h1>Короткие правила</h1>
+            <p class="lead">Только то, что реально помогает понять ошибки в заданиях.</p>
+          </div>
+        </div>
+        <div class="card game-note" id="rulesGameNote"></div>
+        <div id="rulesList" class="rules-grid"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Грамотно · локальный офлайн-тренажёр</span>
+      <span>Данные не покидают браузер</span>
+    </footer>
+  </div>
+
+  <div class="modal" id="settingsModal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-head">
+        <h2 id="settingsTitle">Данные и настройки</h2>
+        <button type="button" class="icon-button" data-close-modal aria-label="Закрыть">×</button>
+      </div>
+      <p class="muted">Прогресс хранится в localStorage этого браузера. Скачайте файл, чтобы перенести его на другое устройство.</p>
+      <div class="settings-actions">
+        <button type="button" class="button" id="exportProgress">Скачать прогресс</button>
+        <label class="button file-button">Загрузить прогресс<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+      </div>
+      <div class="danger-zone">
+        <strong>Опасная зона</strong>
+        <p class="muted">Сброс удалит всю историю и статистику в этом браузере.</p>
+        <button type="button" class="button danger" id="resetProgress">Сбросить прогресс</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="questions.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
